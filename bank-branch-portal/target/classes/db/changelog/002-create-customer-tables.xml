@@ -1,0 +1,214 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.17.xsd">
+
+    <!-- Create customers table -->
+    <changeSet id="001-create-customers-table" author="system">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="customers"/>
+            </not>
+        </preConditions>
+        <createTable tableName="customers">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="customer_number" type="VARCHAR(20)">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="first_name" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="last_name" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="date_of_birth" type="DATE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="gender" type="VARCHAR(10)"/>
+            <column name="email" type="VARCHAR(100)">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="phone" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="address_line1" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="address_line2" type="VARCHAR(255)"/>
+            <column name="city" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="state" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="postal_code" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="country" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="nationality" type="VARCHAR(50)"/>
+            <column name="occupation" type="VARCHAR(100)"/>
+            <column name="annual_income" type="DECIMAL(15,2)"/>
+            <column name="marital_status" type="VARCHAR(20)"/>
+            <column name="kyc_status" type="VARCHAR(20)" defaultValue="PENDING">
+                <constraints nullable="false"/>
+            </column>
+            <column name="risk_score" type="DECIMAL(5,2)" defaultValue="0.00"/>
+            <column name="is_active" type="BOOLEAN" defaultValue="true">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_by" type="BIGINT"/>
+            <column name="approved_by" type="BIGINT"/>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addForeignKeyConstraint baseTableName="customers" baseColumnNames="created_by"
+                                 referencedTableName="users" referencedColumnNames="id"
+                                 constraintName="fk_customers_created_by"
+                                 onDelete="SET NULL"/>
+        <addForeignKeyConstraint baseTableName="customers" baseColumnNames="approved_by"
+                                 referencedTableName="users" referencedColumnNames="id"
+                                 constraintName="fk_customers_approved_by"
+                                 onDelete="SET NULL"/>
+    </changeSet>
+
+    <!-- Create customer_documents table -->
+    <changeSet id="002-create-customer-documents-table" author="system">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="customer_documents"/>
+            </not>
+        </preConditions>
+        <createTable tableName="customer_documents">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="customer_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="document_type" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="document_number" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="document_path" type="VARCHAR(500)"/>
+            <column name="document_data" type="BYTEA"/>
+            <column name="issue_date" type="DATE"/>
+            <column name="expiry_date" type="DATE"/>
+            <column name="verification_status" type="VARCHAR(20)" defaultValue="PENDING">
+                <constraints nullable="false"/>
+            </column>
+            <column name="verified_by" type="BIGINT"/>
+            <column name="verified_at" type="TIMESTAMP"/>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addForeignKeyConstraint baseTableName="customer_documents" baseColumnNames="customer_id"
+                                 referencedTableName="customers" referencedColumnNames="id"
+                                 constraintName="fk_customer_documents_customer_id"
+                                 onDelete="CASCADE"/>
+        <addForeignKeyConstraint baseTableName="customer_documents" baseColumnNames="verified_by"
+                                 referencedTableName="users" referencedColumnNames="id"
+                                 constraintName="fk_customer_documents_verified_by"
+                                 onDelete="SET NULL"/>
+        <createIndex tableName="customer_documents" indexName="idx_customer_documents_customer_id">
+            <column name="customer_id"/>
+        </createIndex>
+    </changeSet>
+
+    <!-- Create aml_checks table -->
+    <changeSet id="003-create-aml-checks-table" author="system">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="aml_checks"/>
+            </not>
+        </preConditions>
+        <createTable tableName="aml_checks">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="customer_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="check_type" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="check_result" type="VARCHAR(20)" defaultValue="PENDING">
+                <constraints nullable="false"/>
+            </column>
+            <column name="score" type="DECIMAL(5,2)"/>
+            <column name="details" type="TEXT"/>
+            <column name="checked_at" type="TIMESTAMP"/>
+            <column name="checked_by" type="BIGINT"/>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addForeignKeyConstraint baseTableName="aml_checks" baseColumnNames="customer_id"
+                                 referencedTableName="customers" referencedColumnNames="id"
+                                 constraintName="fk_aml_checks_customer_id"
+                                 onDelete="CASCADE"/>
+        <addForeignKeyConstraint baseTableName="aml_checks" baseColumnNames="checked_by"
+                                 referencedTableName="users" referencedColumnNames="id"
+                                 constraintName="fk_aml_checks_checked_by"
+                                 onDelete="SET NULL"/>
+        <createIndex tableName="aml_checks" indexName="idx_aml_checks_customer_id">
+            <column name="customer_id"/>
+        </createIndex>
+    </changeSet>
+
+    <!-- Create kyc_sessions table for eKYC -->
+    <changeSet id="004-create-kyc-sessions-table" author="system">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="kyc_sessions"/>
+            </not>
+        </preConditions>
+        <createTable tableName="kyc_sessions">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="customer_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="session_id" type="VARCHAR(100)">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="session_type" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="status" type="VARCHAR(20)" defaultValue="INITIATED">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ocr_data" type="JSONB"/>
+            <column name="face_match_score" type="DECIMAL(5,2)"/>
+            <column name="biometric_data" type="BYTEA"/>
+            <column name="completed_at" type="TIMESTAMP"/>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addForeignKeyConstraint baseTableName="kyc_sessions" baseColumnNames="customer_id"
+                                 referencedTableName="customers" referencedColumnNames="id"
+                                 constraintName="fk_kyc_sessions_customer_id"
+                                 onDelete="CASCADE"/>
+        <createIndex tableName="kyc_sessions" indexName="idx_kyc_sessions_customer_id">
+            <column name="customer_id"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

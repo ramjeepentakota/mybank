@@ -1,0 +1,263 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.17.xsd">
+
+    <!-- Create fraud_rules table -->
+    <changeSet id="001-create-fraud-rules-table" author="system">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="fraud_rules"/>
+            </not>
+        </preConditions>
+        <createTable tableName="fraud_rules">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="rule_name" type="VARCHAR(100)">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="description" type="VARCHAR(255)"/>
+            <column name="rule_type" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="entity_type" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="conditions" type="JSONB">
+                <constraints nullable="false"/>
+            </column>
+            <column name="actions" type="JSONB">
+                <constraints nullable="false"/>
+            </column>
+            <column name="severity" type="VARCHAR(10)" defaultValue="MEDIUM">
+                <constraints nullable="false"/>
+            </column>
+            <column name="threshold" type="DECIMAL(10,2)"/>
+            <column name="is_active" type="BOOLEAN" defaultValue="true">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_by" type="BIGINT"/>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addForeignKeyConstraint baseTableName="fraud_rules" baseColumnNames="created_by"
+                                 referencedTableName="users" referencedColumnNames="id"
+                                 constraintName="fk_fraud_rules_created_by"
+                                 onDelete="SET NULL"/>
+    </changeSet>
+
+    <!-- Create fraud_alerts table -->
+    <changeSet id="002-create-fraud-alerts-table" author="system">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="fraud_alerts"/>
+            </not>
+        </preConditions>
+        <createTable tableName="fraud_alerts">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="rule_id" type="BIGINT"/>
+            <column name="entity_type" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="entity_id" type="BIGINT"/>
+            <column name="alert_type" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="severity" type="VARCHAR(10)" defaultValue="LOW">
+                <constraints nullable="false"/>
+            </column>
+            <column name="score" type="DECIMAL(5,2)"/>
+            <column name="description" type="TEXT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="details" type="JSONB"/>
+            <column name="status" type="VARCHAR(20)" defaultValue="OPEN">
+                <constraints nullable="false"/>
+            </column>
+            <column name="assigned_to" type="BIGINT"/>
+            <column name="resolved_by" type="BIGINT"/>
+            <column name="resolved_at" type="TIMESTAMP"/>
+            <column name="resolution_notes" type="TEXT"/>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addForeignKeyConstraint baseTableName="fraud_alerts" baseColumnNames="rule_id"
+                                 referencedTableName="fraud_rules" referencedColumnNames="id"
+                                 constraintName="fk_fraud_alerts_rule_id"
+                                 onDelete="SET NULL"/>
+        <addForeignKeyConstraint baseTableName="fraud_alerts" baseColumnNames="assigned_to"
+                                 referencedTableName="users" referencedColumnNames="id"
+                                 constraintName="fk_fraud_alerts_assigned_to"
+                                 onDelete="SET NULL"/>
+        <addForeignKeyConstraint baseTableName="fraud_alerts" baseColumnNames="resolved_by"
+                                 referencedTableName="users" referencedColumnNames="id"
+                                 constraintName="fk_fraud_alerts_resolved_by"
+                                 onDelete="SET NULL"/>
+        <createIndex tableName="fraud_alerts" indexName="idx_fraud_alerts_entity">
+            <column name="entity_type"/>
+            <column name="entity_id"/>
+        </createIndex>
+        <createIndex tableName="fraud_alerts" indexName="idx_fraud_alerts_status">
+            <column name="status"/>
+        </createIndex>
+        <createIndex tableName="fraud_alerts" indexName="idx_fraud_alerts_created_at">
+            <column name="created_at"/>
+        </createIndex>
+    </changeSet>
+
+    <!-- Create risk_profiles table -->
+    <changeSet id="003-create-risk-profiles-table" author="system">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="risk_profiles"/>
+            </not>
+        </preConditions>
+        <createTable tableName="risk_profiles">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="entity_type" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="entity_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="overall_risk_score" type="DECIMAL(5,2)" defaultValue="0.00">
+                <constraints nullable="false"/>
+            </column>
+            <column name="risk_level" type="VARCHAR(10)" defaultValue="LOW">
+                <constraints nullable="false"/>
+            </column>
+            <column name="risk_factors" type="JSONB"/>
+            <column name="last_assessment_date" type="TIMESTAMP"/>
+            <column name="next_review_date" type="DATE"/>
+            <column name="reviewed_by" type="BIGINT"/>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addForeignKeyConstraint baseTableName="risk_profiles" baseColumnNames="reviewed_by"
+                                 referencedTableName="users" referencedColumnNames="id"
+                                 constraintName="fk_risk_profiles_reviewed_by"
+                                 onDelete="SET NULL"/>
+        <createIndex tableName="risk_profiles" indexName="idx_risk_profiles_entity">
+            <column name="entity_type"/>
+            <column name="entity_id"/>
+        </createIndex>
+    </changeSet>
+
+    <!-- Create suspicious_activity_reports table -->
+    <changeSet id="004-create-suspicious-activity-reports-table" author="system">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="suspicious_activity_reports"/>
+            </not>
+        </preConditions>
+        <createTable tableName="suspicious_activity_reports">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="report_id" type="VARCHAR(50)">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="customer_id" type="BIGINT"/>
+            <column name="account_id" type="BIGINT"/>
+            <column name="transaction_id" type="BIGINT"/>
+            <column name="report_type" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="description" type="TEXT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="details" type="JSONB"/>
+            <column name="status" type="VARCHAR(20)" defaultValue="DRAFT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="priority" type="VARCHAR(10)" defaultValue="NORMAL">
+                <constraints nullable="false"/>
+            </column>
+            <column name="filed_by" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="filed_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="submitted_at" type="TIMESTAMP"/>
+            <column name="approved_by" type="BIGINT"/>
+            <column name="approved_at" type="TIMESTAMP"/>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addForeignKeyConstraint baseTableName="suspicious_activity_reports" baseColumnNames="customer_id"
+                                 referencedTableName="customers" referencedColumnNames="id"
+                                 constraintName="fk_sar_customer_id"
+                                 onDelete="SET NULL"/>
+        <addForeignKeyConstraint baseTableName="suspicious_activity_reports" baseColumnNames="account_id"
+                                 referencedTableName="accounts" referencedColumnNames="id"
+                                 constraintName="fk_sar_account_id"
+                                 onDelete="SET NULL"/>
+        <addForeignKeyConstraint baseTableName="suspicious_activity_reports" baseColumnNames="transaction_id"
+                                 referencedTableName="transactions" referencedColumnNames="id"
+                                 constraintName="fk_sar_transaction_id"
+                                 onDelete="SET NULL"/>
+        <addForeignKeyConstraint baseTableName="suspicious_activity_reports" baseColumnNames="filed_by"
+                                 referencedTableName="users" referencedColumnNames="id"
+                                 constraintName="fk_sar_filed_by"
+                                 onDelete="CASCADE"/>
+        <addForeignKeyConstraint baseTableName="suspicious_activity_reports" baseColumnNames="approved_by"
+                                 referencedTableName="users" referencedColumnNames="id"
+                                 constraintName="fk_sar_approved_by"
+                                 onDelete="SET NULL"/>
+        <createIndex tableName="suspicious_activity_reports" indexName="idx_sar_status">
+            <column name="status"/>
+        </createIndex>
+        <createIndex tableName="suspicious_activity_reports" indexName="idx_sar_filed_at">
+            <column name="filed_at"/>
+        </createIndex>
+    </changeSet>
+
+    <!-- Insert default fraud rules -->
+    <changeSet id="005-insert-default-fraud-rules" author="system">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM fraud_rules WHERE rule_name = 'High Value Transaction'</sqlCheck>
+        </preConditions>
+        <insert tableName="fraud_rules">
+            <column name="rule_name">High Value Transaction</column>
+            <column name="description">Alert on transactions above threshold</column>
+            <column name="rule_type">THRESHOLD</column>
+            <column name="entity_type">TRANSACTION</column>
+            <column name="conditions">{"amount": {"gt": 100000}}</column>
+            <column name="actions">[{"type": "ALERT", "severity": "HIGH"}]</column>
+            <column name="severity">HIGH</column>
+            <column name="threshold">100000.00</column>
+        </insert>
+        <insert tableName="fraud_rules">
+            <column name="rule_name">Multiple Failed Logins</column>
+            <column name="description">Alert on multiple failed login attempts</column>
+            <column name="rule_type">COUNT</column>
+            <column name="entity_type">USER</column>
+            <column name="conditions">{"failed_attempts": {"gte": 3}}</column>
+            <column name="actions">[{"type": "LOCK_ACCOUNT"}]</column>
+            <column name="severity">MEDIUM</column>
+            <column name="threshold">3.00</column>
+        </insert>
+    </changeSet>
+
+</databaseChangeLog>

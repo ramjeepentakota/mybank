@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.17.xsd">
+
+    <!-- Include all changelog files -->
+    <include file="db/changelog/001-create-user-tables.xml"/>
+    <include file="db/changelog/002-create-customer-tables.xml"/>
+    <include file="db/changelog/003-create-account-tables.xml"/>
+    <include file="db/changelog/004-create-loan-tables.xml"/>
+    <include file="db/changelog/006-create-branch-tables.xml"/>
+    <include file="db/changelog/007-create-audit-tables.xml"/>
+    <include file="db/changelog/008-create-fraud-tables.xml"/>
+
+</databaseChangeLog>

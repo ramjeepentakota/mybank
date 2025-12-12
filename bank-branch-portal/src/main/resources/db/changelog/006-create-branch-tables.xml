@@ -1,0 +1,224 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.17.xsd">
+
+    <!-- Create branches table -->
+    <changeSet id="001-create-branches-table" author="system">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="branches"/>
+            </not>
+        </preConditions>
+        <createTable tableName="branches">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="branch_code" type="VARCHAR(10)">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="name" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="address" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="city" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="state" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="postal_code" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="phone" type="VARCHAR(20)"/>
+            <column name="email" type="VARCHAR(100)"/>
+            <column name="ifsc_code" type="VARCHAR(11)">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="manager_id" type="BIGINT"/>
+            <column name="is_active" type="BOOLEAN" defaultValue="true">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addForeignKeyConstraint baseTableName="branches" baseColumnNames="manager_id"
+                                 referencedTableName="users" referencedColumnNames="id"
+                                 constraintName="fk_branches_manager_id"
+                                 onDelete="SET NULL"/>
+    </changeSet>
+
+    <!-- Create tellers table -->
+    <changeSet id="002-create-tellers-table" author="system">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="tellers"/>
+            </not>
+        </preConditions>
+        <createTable tableName="tellers">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="user_id" type="BIGINT">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="branch_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="teller_id" type="VARCHAR(10)">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="cash_limit" type="DECIMAL(15,2)" defaultValue="100000.00"/>
+            <column name="daily_transaction_limit" type="DECIMAL(15,2)" defaultValue="500000.00"/>
+            <column name="is_active" type="BOOLEAN" defaultValue="true">
+                <constraints nullable="false"/>
+            </column>
+            <column name="assigned_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addForeignKeyConstraint baseTableName="tellers" baseColumnNames="user_id"
+                                 referencedTableName="users" referencedColumnNames="id"
+                                 constraintName="fk_tellers_user_id"
+                                 onDelete="CASCADE"/>
+        <addForeignKeyConstraint baseTableName="tellers" baseColumnNames="branch_id"
+                                 referencedTableName="branches" referencedColumnNames="id"
+                                 constraintName="fk_tellers_branch_id"
+                                 onDelete="CASCADE"/>
+    </changeSet>
+
+    <!-- Create vault_operations table -->
+    <changeSet id="003-create-vault-operations-table" author="system">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="vault_operations"/>
+            </not>
+        </preConditions>
+        <createTable tableName="vault_operations">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="branch_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="operation_type" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="amount" type="DECIMAL(15,2)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="denomination_2000" type="INT" defaultValue="0"/>
+            <column name="denomination_500" type="INT" defaultValue="0"/>
+            <column name="denomination_200" type="INT" defaultValue="0"/>
+            <column name="denomination_100" type="INT" defaultValue="0"/>
+            <column name="denomination_50" type="INT" defaultValue="0"/>
+            <column name="denomination_20" type="INT" defaultValue="0"/>
+            <column name="denomination_10" type="INT" defaultValue="0"/>
+            <column name="denomination_5" type="INT" defaultValue="0"/>
+            <column name="denomination_2" type="INT" defaultValue="0"/>
+            <column name="denomination_1" type="INT" defaultValue="0"/>
+            <column name="performed_by" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="approved_by" type="BIGINT"/>
+            <column name="operation_date" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="notes" type="TEXT"/>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addForeignKeyConstraint baseTableName="vault_operations" baseColumnNames="branch_id"
+                                 referencedTableName="branches" referencedColumnNames="id"
+                                 constraintName="fk_vault_operations_branch_id"
+                                 onDelete="CASCADE"/>
+        <addForeignKeyConstraint baseTableName="vault_operations" baseColumnNames="performed_by"
+                                 referencedTableName="users" referencedColumnNames="id"
+                                 constraintName="fk_vault_operations_performed_by"
+                                 onDelete="CASCADE"/>
+        <addForeignKeyConstraint baseTableName="vault_operations" baseColumnNames="approved_by"
+                                 referencedTableName="users" referencedColumnNames="id"
+                                 constraintName="fk_vault_operations_approved_by"
+                                 onDelete="SET NULL"/>
+        <createIndex tableName="vault_operations" indexName="idx_vault_operations_branch_id">
+            <column name="branch_id"/>
+        </createIndex>
+    </changeSet>
+
+    <!-- Create day_end_summaries table -->
+    <changeSet id="004-create-day-end-summaries-table" author="system">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="day_end_summaries"/>
+            </not>
+        </preConditions>
+        <createTable tableName="day_end_summaries">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="branch_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="business_date" type="DATE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="opening_balance" type="DECIMAL(15,2)" defaultValue="0.00"/>
+            <column name="closing_balance" type="DECIMAL(15,2)" defaultValue="0.00"/>
+            <column name="total_deposits" type="DECIMAL(15,2)" defaultValue="0.00"/>
+            <column name="total_withdrawals" type="DECIMAL(15,2)" defaultValue="0.00"/>
+            <column name="total_transfers" type="DECIMAL(15,2)" defaultValue="0.00"/>
+            <column name="cash_in_hand" type="DECIMAL(15,2)" defaultValue="0.00"/>
+            <column name="status" type="VARCHAR(20)" defaultValue="OPEN">
+                <constraints nullable="false"/>
+            </column>
+            <column name="processed_by" type="BIGINT"/>
+            <column name="processed_at" type="TIMESTAMP"/>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addForeignKeyConstraint baseTableName="day_end_summaries" baseColumnNames="branch_id"
+                                 referencedTableName="branches" referencedColumnNames="id"
+                                 constraintName="fk_day_end_summaries_branch_id"
+                                 onDelete="CASCADE"/>
+        <addForeignKeyConstraint baseTableName="day_end_summaries" baseColumnNames="processed_by"
+                                 referencedTableName="users" referencedColumnNames="id"
+                                 constraintName="fk_day_end_summaries_processed_by"
+                                 onDelete="SET NULL"/>
+        <createIndex tableName="day_end_summaries" indexName="idx_day_end_summaries_branch_date">
+            <column name="branch_id"/>
+            <column name="business_date"/>
+        </createIndex>
+    </changeSet>
+
+    <!-- Insert default branch -->
+    <changeSet id="005-insert-default-branch" author="system">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM branches WHERE branch_code = 'MAIN001'</sqlCheck>
+        </preConditions>
+        <insert tableName="branches">
+            <column name="branch_code">MAIN001</column>
+            <column name="name">Main Branch</column>
+            <column name="address">123 Main Street</column>
+            <column name="city">Mumbai</column>
+            <column name="state">Maharashtra</column>
+            <column name="postal_code">400001</column>
+            <column name="phone">+91-22-12345678</column>
+            <column name="email">main@bank.com</column>
+            <column name="ifsc_code">BANK0000123</column>
+        </insert>
+    </changeSet>
+
+</databaseChangeLog>
